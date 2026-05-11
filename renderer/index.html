@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <title>Pomodoro Timer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-focus">
+
+  <div id="app">
+
+    <!-- Custom Title Bar -->
+    <div id="titlebar">
+      <div class="titlebar-drag"></div>
+      <div class="titlebar-app-name">🍅 Pomodoro</div>
+      <div class="titlebar-buttons">
+        <button class="titlebar-btn" id="btn-minimize" title="Minimize to Tray">－</button>
+        <button class="titlebar-btn titlebar-btn-close" id="btn-close" title="Close to Tray">✕</button>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav id="tab-nav">
+      <button class="tab-btn active" data-tab="timer">
+        <span class="tab-icon">⏱</span>
+        <span class="tab-label">Timer</span>
+      </button>
+      <button class="tab-btn" data-tab="tasks">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">Tasks</span>
+      </button>
+      <button class="tab-btn" data-tab="stats">
+        <span class="tab-icon">📊</span>
+        <span class="tab-label">Stats</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span class="tab-icon">⚙</span>
+        <span class="tab-label">Settings</span>
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div id="content">
+
+      <!-- ===== TIMER TAB ===== -->
+      <div class="tab-panel active" id="tab-timer">
+
+        <div class="mode-badge-wrap">
+          <div class="mode-badge" id="mode-badge">FOCUS</div>
+          <div class="round-label" id="round-label">Round 1</div>
+        </div>
+
+        <!-- Circular Progress Ring -->
+        <div class="ring-wrap" id="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 220 220">
+            <circle class="ring-track" cx="110" cy="110" r="95"/>
+            <circle class="ring-fill" id="ring-fill" cx="110" cy="110" r="95"/>
+          </svg>
+          <div class="ring-center">
+            <div class="timer-digits" id="timer-digits">25:00</div>
+            <div class="timer-sub" id="timer-sub">Focus Time</div>
+          </div>
+        </div>
+
+        <!-- Current Task -->
+        <div class="current-task-row" id="current-task-row">
+          <span class="current-task-label">Now:</span>
+          <span class="current-task-name" id="current-task-name">— no task selected —</span>
+        </div>
+
+        <!-- Pomodoro Dots (session progress in round) -->
+        <div class="dot-row" id="dot-row">
+          <div class="dot filled" data-idx="0"></div>
+          <div class="dot" data-idx="1"></div>
+          <div class="dot" data-idx="2"></div>
+          <div class="dot" data-idx="3"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-row">
+          <button class="ctrl-btn ctrl-secondary" id="btn-reset" title="Reset">↺</button>
+          <button class="ctrl-btn ctrl-primary" id="btn-start-pause">Start</button>
+          <button class="ctrl-btn ctrl-secondary" id="btn-skip" title="Skip Phase">⏭</button>
+        </div>
+
+        <!-- Mini Stats Bar -->
+        <div class="mini-stats-bar">
+          <div class="mini-stat">
+            <span class="mini-val" id="mini-today">0</span>
+            <span class="mini-label">Today</span>
+          </div>
+          <div class="mini-sep"></div>
+          <div class="mini-stat">
+            <span class="mini-val" id="mini-minutes">0m</span>
+            <span class="mini-label">Focus</span>
+          </div>
+          <div class="mini-sep"></div>
+          <div class="mini-stat">
+            <span class="mini-val" id="mini-streak">0🔥</span>
+            <span class="mini-label">Streak</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== TASKS TAB ===== -->
+      <div class="tab-panel" id="tab-tasks">
+        <div class="panel-header">
+          <h2>Tasks</h2>
+          <button class="btn-add" id="btn-add-task">+ Add Task</button>
+        </div>
+
+        <!-- Add/Edit Form -->
+        <div class="task-form" id="task-form" style="display:none">
+          <input class="task-input" id="task-name-input" type="text" placeholder="Task name…" maxlength="60" autocomplete="off">
+          <div class="task-form-row">
+            <label class="form-label">Estimated Pomodoros</label>
+            <div class="counter">
+              <button class="counter-btn" id="pomo-dec">−</button>
+              <span class="counter-val" id="pomo-estimate">1</span>
+              <button class="counter-btn" id="pomo-inc">+</button>
+            </div>
+          </div>
+          <div class="task-form-row">
+            <label class="form-label">Priority</label>
+            <select class="form-select" id="task-priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="task-form-actions">
+            <button class="btn-cancel" id="btn-cancel-task">Cancel</button>
+            <button class="btn-save" id="btn-save-task">Save</button>
+          </div>
+        </div>
+
+        <div class="task-list" id="task-list"></div>
+        <div class="empty-state" id="tasks-empty">
+          <div class="empty-icon">📝</div>
+          <p>No tasks yet. Add one to get started!</p>
+        </div>
+      </div>
+
+      <!-- ===== STATS TAB ===== -->
+      <div class="tab-panel" id="tab-stats">
+        <div class="panel-header">
+          <h2>Statistics</h2>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-val" id="s-today">0</div>
+            <div class="stat-lbl">Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="s-total">0</div>
+            <div class="stat-lbl">All-Time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="s-streak">0</div>
+            <div class="stat-lbl">Day Streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="s-hours">0h</div>
+            <div class="stat-lbl">Total Hours</div>
+          </div>
+        </div>
+
+        <div class="section-title">This Week</div>
+        <div class="week-chart" id="week-chart"></div>
+
+        <div class="section-title">Achievements</div>
+        <div class="achievements" id="achievements"></div>
+      </div>
+
+      <!-- ===== SETTINGS TAB ===== -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="panel-header">
+          <h2>Settings</h2>
+        </div>
+
+        <div class="settings-scroll">
+          <div class="settings-group-title">Durations</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Focus Duration</div>
+              <div class="setting-desc">Work session length</div>
+            </div>
+            <div class="setting-ctrl">
+              <input class="num-input" type="number" id="s-focus" min="1" max="90" value="25">
+              <span class="unit-label">min</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Short Break</div>
+              <div class="setting-desc">Rest between sessions</div>
+            </div>
+            <div class="setting-ctrl">
+              <input class="num-input" type="number" id="s-short" min="1" max="30" value="5">
+              <span class="unit-label">min</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Long Break</div>
+              <div class="setting-desc">Extended rest period</div>
+            </div>
+            <div class="setting-ctrl">
+              <input class="num-input" type="number" id="s-long" min="5" max="60" value="15">
+              <span class="unit-label">min</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Long Break Interval</div>
+              <div class="setting-desc">Sessions before long break</div>
+            </div>
+            <div class="setting-ctrl">
+              <input class="num-input" type="number" id="s-interval" min="2" max="10" value="4">
+              <span class="unit-label">sessions</span>
+            </div>
+          </div>
+
+          <div class="settings-group-title">Behavior</div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Auto-start Break</div>
+              <div class="setting-desc">Skip break confirmation</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="s-auto-break">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Auto-start Focus</div>
+              <div class="setting-desc">Skip focus confirmation</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="s-auto-focus">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Always on Top</div>
+              <div class="setting-desc">Window stays above others</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="s-always-top">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">Sound Notifications</div>
+              <div class="setting-desc">Play bell on transitions</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="s-sound" checked>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn-primary-full" id="btn-save-settings">Save Settings</button>
+            <button class="btn-danger-full" id="btn-reset-data">Reset All Data</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
